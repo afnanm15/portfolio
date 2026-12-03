@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Afnan M, Data Analyst. Projects in SQL, Power BI, Python and Excel.">
+<meta name="theme-color" content="#080c11">
+<style>[hidden]{display:none!important} img{max-width:100%} html{color-scheme:dark;background:#080c11}</style>
+<title>Afnan M Portfolio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: app-style workspace. Fixed side rail with a sliding indicator (bottom dock on phones), drifting data-point
+     background, a typed SQL query in the hero, and a tabbed project viewer whose charts animate on every switch. */
+  :root {
+    --bg: #080c11;
+    --panel: #0e141b;
+    --panel-2: #121a23;
+    --line: #1b2530;
+    --fg: #e7ecf1;
+    --muted: #8a97a5;
+    --accent: #7cc0ff;
+    --accent-ink: #06121d;
+    --warn: #f0b46a;
+    --ok: #6ee7b7;
+    --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --rail: 236px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.65; margin: 0; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  #bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  #prog { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 2px; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 50; }
+
+  /* rail */
+  .rail { position: fixed; z-index: 20; left: 0; top: 0; bottom: 0; width: var(--rail); padding: 28px 20px 24px max(20px, env(safe-area-inset-left, 0px)); border-right: 1px solid var(--line); background: rgba(8, 12, 17, 0.82); backdrop-filter: blur(10px); display: flex; flex-direction: column; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); display: grid; place-items: center; font-family: var(--font-mono); font-weight: 500; font-size: 14px; color: var(--accent); }
+  .brand b { display: block; font-family: var(--font-display); font-size: 16px; line-height: 1.2; }
+  .brand small { display: block; font-size: 12px; color: var(--muted); line-height: 1.3; }
+  .menu { position: relative; display: flex; flex-direction: column; gap: 2px; }
+  .menu a { position: relative; z-index: 1; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: 14.5px; color: var(--muted); transition: color .25s; }
+  .menu a:hover, .menu a.on { color: var(--fg); }
+  .ind { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 38px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); transition: transform .35s cubic-bezier(.3, .8, .3, 1); }
+  .ind::before { content: ""; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 2px; background: var(--accent); border-radius: 2px; }
+  .state { margin-top: auto; font-family: var(--font-mono); font-size: 12px; color: var(--muted); display: grid; gap: 8px; }
+  .live { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(110, 231, 183, .6); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(110, 231, 183, 0); } 100% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0); } }
+
+  /* dock (phones) */
+  .dock { display: none; }
+
+  /* main */
+  .main { position: relative; z-index: 1; margin-left: var(--rail); }
+  .inner { max-width: 960px; margin: 0 auto; padding-left: 32px; padding-right: max(32px, env(safe-area-inset-right, 0px)); }
+  section { padding-block: 84px 0; scroll-margin-top: 8px; }
+  .hero { padding-top: 72px; }
+  .label { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; display: flex; align-items: center; gap: 10px; }
+  .label::after { content: ""; height: 1px; width: 48px; background: var(--line); }
+  h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(3.2rem, 10vw, 6.4rem); line-height: .98; letter-spacing: -.035em; margin: 0 0 22px; }
+  h2 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -.02em; margin: 0 0 26px; line-height: 1.15; }
+  h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.25rem; letter-spacing: -.01em; margin: 0 0 8px; line-height: 1.3; }
+  .lede { font-size: clamp(1.15rem, 2.6vw, 1.5rem); line-height: 1.45; margin: 0 0 14px; max-width: 28em; }
+  .rot { display: inline-block; color: var(--accent); transition: transform .35s ease, opacity .35s ease; }
+  .rot.out { transform: translateY(-12px); opacity: 0; }
+  .rot.in { transform: translateY(12px); opacity: 0; transition: none; }
+  .sub { color: var(--muted); max-width: 38em; margin: 0 0 30px; }
+  .hgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; font-size: 15px; font-weight: 500; text-decoration: none; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; font-family: inherit; transition: transform .2s, border-color .2s; }
+  .btn:hover { border-color: var(--muted); transform: translateY(-2px); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  /* terminal */
+  .term { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; max-width: 640px; box-shadow: 0 30px 80px -40px rgba(124, 192, 255, .25); }
+  .tbar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .tbar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .tbar span { margin-left: 8px; }
+  .code { margin: 0; padding: 20px 20px 8px; font-family: var(--font-mono); font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 7.4em; }
+  .code .k { color: var(--accent); }
+  .code .s { color: var(--warn); }
+  .caret { display: inline-block; width: 8px; height: 1.1em; background: var(--fg); vertical-align: text-bottom; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .result { padding: 6px 20px 20px; overflow-x: auto; }
+  .result table { border-collapse: collapse; width: 100%; font-family: var(--font-mono); font-size: 13px; min-width: 420px; }
+  .result th { text-align: left; font-weight: 400; color: var(--muted); padding: 8px 14px 8px 0; border-bottom: 1px solid var(--line); }
+  .result td { padding: 10px 14px 0 0; white-space: nowrap; }
+  .result td:nth-child(4) { color: var(--ok); }
+  .term.wait .result { opacity: 0; transform: translateY(8px); }
+  .result { transition: opacity .6s ease, transform .6s ease; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px 18px; min-width: 0; }
+  .stat b { display: block; font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+  /* glow cards */
+  .glow { position: relative; overflow: hidden; }
+  .glow::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(124, 192, 255, .09), transparent 60%); }
+  .glow:hover::before { opacity: 1; }
+
+  /* project viewer */
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 4px; scrollbar-width: thin; }
+  .tab { flex: none; font-family: var(--font-mono); font-size: 13px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+  .tab:hover { color: var(--fg); border-color: var(--muted); }
+  .tab[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .pane { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 32px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; animation: swap .5s ease both; }
+  .pane > * { min-width: 0; }
+  @keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .kind { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; }
+  .tags li { font-family: var(--font-mono); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+  ul.points { margin: 0; padding-left: 18px; color: var(--muted); }
+  ul.points li { margin-bottom: 10px; padding-left: 2px; }
+  ul.points li::marker { color: var(--accent); }
+  ul.points b { color: var(--fg); font-weight: 500; }
+  .viz { border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 22px; align-self: start; }
+  .viz h4 { font-family: var(--font-mono); font-size: 12px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+  .viz p.cap { font-size: 13px; color: var(--muted); margin: 14px 0 0; line-height: 1.55; }
+
+  .ringbox { display: flex; align-items: center; gap: 22px; margin-bottom: 22px; flex-wrap: wrap; }
+  .ring { width: 120px; height: 120px; flex: none; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 10; }
+  .ring .bgc { stroke: var(--line); }
+  .ring .fgc { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 339.29; transition: stroke-dashoffset 1.4s cubic-bezier(.2, .8, .2, 1); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ringtxt { font-size: 14px; color: var(--muted); min-width: 0; flex: 1 1 140px; }
+  .ringtxt strong { color: var(--fg); font-weight: 500; }
+
+  .brow { margin-bottom: 16px; }
+  .brow:last-of-type { margin-bottom: 0; }
+  .brow .lab { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; margin-bottom: 6px; }
+  .brow .lab span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .track { height: 10px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
+  .fill.warn { background: var(--warn); }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  .tile b { display: block; font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .tile span { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+  .dgrid { display: grid; gap: 3px; }
+  .dgrid i { aspect-ratio: 1; border-radius: 2px; background: var(--accent); opacity: .12; animation: shimmer 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .dgrid i.bad { background: var(--warn); opacity: .85; animation: none; }
+  @keyframes shimmer { 50% { opacity: .5; } }
+
+  .pipe { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 18px 0 0; font-family: var(--font-mono); font-size: 12px; }
+  .pipe li { border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; color: var(--muted); animation: step 6s infinite; animation-delay: calc(var(--i) * 1s); }
+  .pipe li + li::before { content: "\2192"; margin-right: 8px; color: var(--muted); }
+  @keyframes step { 0%, 16% { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); } 20%, 100% { color: var(--muted); background: transparent; border-color: var(--line); } }
+
+  .krow { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 10px; }
+  .krow .kind { margin: 0; }
+  .gh { font-family: var(--font-mono); font-size: 12px; color: var(--fg); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; transition: border-color .2s, color .2s, transform .2s; white-space: nowrap; }
+  .gh:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+  .sub-h { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 22px 0 10px; }
+
+  /* dashboard screenshots */
+  .shots { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 28px; }
+  .shead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+  .shead h4 { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; letter-spacing: -.01em; margin: 0; line-height: 1.3; }
+  .sbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sb { position: relative; overflow: hidden; font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; transition: color .2s, border-color .2s; }
+  .sb:hover { color: var(--fg); border-color: var(--muted); }
+  .sb.on { color: var(--fg); border-color: var(--accent); }
+  .sb span { position: relative; z-index: 1; }
+  .sb::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+  .sb.on.auto::after { animation: fillbar 6s linear forwards; }
+  @keyframes fillbar { to { transform: scaleX(1); } }
+  .frame { margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel-2); overflow: hidden; box-shadow: 0 30px 80px -44px rgba(124, 192, 255, .3); }
+  .fbar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .fbar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .fbar span { margin-left: 8px; color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fbar em { margin-left: auto; font-style: normal; white-space: nowrap; }
+  .fimg { display: block; width: 100%; padding: 0; border: 0; background: #07122a; cursor: zoom-in; aspect-ratio: 1333 / 753; position: relative; }
+  .fimg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: opacity .35s ease, transform .6s ease; }
+  .fimg:hover img { transform: scale(1.012); }
+  .fimg img.swap { opacity: 0; }
+  .contain .fimg { background: #dce5ee; }
+  .contain .fimg img { object-fit: contain; object-position: center; }
+  .contain .fimg:hover img { transform: none; }
+  .frame figcaption { padding: 14px 18px 16px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); line-height: 1.55; min-height: 4.4em; }
+  .lb { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); background: rgba(4, 7, 11, .94); }
+  .lb.open { display: flex; }
+  .lb figure { margin: 0; max-width: min(1400px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .lb img { display: block; max-width: 100%; max-height: calc(100vh - 120px); border-radius: 10px; border: 1px solid var(--line); }
+  .lb figcaption { font-size: 14px; color: var(--muted); text-align: center; max-width: 60em; }
+  .lb button { position: absolute; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font-size: 20px; cursor: pointer; display: grid; place-items: center; }
+  .lb button:hover { border-color: var(--muted); }
+  .lb .x { top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+  .lb .pv { left: max(12px, env(safe-area-inset-left, 0px)); top: 50%; margin-top: -22px; }
+  .lb .nx { right: max(12px, env(safe-area-inset-right, 0px)); top: 50%; margin-top: -22px; }
+
+  /* experience */
+  .tl { position: relative; margin-left: 6px; padding-left: 30px; border-left: 1px solid var(--line); display: grid; gap: 18px; }
+  .tl article { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 24px; }
+  .tl article::before { content: ""; position: absolute; left: -37px; top: 30px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+  .tl .when { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); margin: 0 0 6px; }
+  .tl .where { font-size: 14px; color: var(--muted); margin: 0 0 10px; }
+  .tl p { margin: 0; color: var(--muted); }
+  .tl article > p:last-child { color: var(--fg); opacity: .85; }
+
+  /* skills */
+  .marq { overflow: hidden; border-block: 1px solid var(--line); padding-block: 14px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .marq + .marq { margin-top: -1px; }
+  .mt { display: flex; gap: 12px; width: max-content; animation: slide 46s linear infinite; }
+  .marq.rev .mt { animation-direction: reverse; animation-duration: 54s; }
+  .marq:hover .mt { animation-play-state: paused; }
+  .mt span { font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; padding: 6px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); white-space: nowrap; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+  .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .skill { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 20px; min-width: 0; }
+  .skill h3 { font-family: var(--font-mono); font-weight: 500; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .skill p { margin: 0; font-size: 15px; }
+
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+  .two > * { min-width: 0; }
+  .plain { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .plain li { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 14px 16px; color: var(--muted); font-size: 15px; }
+  .plain li b { color: var(--fg); font-weight: 500; }
+
+  /* contact */
+  .cbox { border: 1px solid var(--line); background: var(--panel); border-radius: 18px; padding: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+  .cbox > * { min-width: 0; }
+  .cbox h2 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 14px; }
+  .cbox p { margin: 0; color: var(--muted); }
+  dl { margin: 0; }
+  dt { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 16px; }
+  dt:first-child { margin-top: 0; }
+  dd { margin: 4px 0 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; overflow-wrap: anywhere; }
+  dd a { color: var(--accent); text-underline-offset: 3px; }
+  .copy { font-family: var(--font-mono); font-size: 12px; background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+  .copy:hover { color: var(--fg); border-color: var(--muted); }
+  footer { margin-top: 72px; border-top: 1px solid var(--line); padding-block: 26px 40px; color: var(--muted); font-size: 13px; font-family: var(--font-mono); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* scroll reveal: only applied by script to blocks below the fold */
+  .rv-pre { opacity: 0; transform: translateY(22px); }
+  .rv { transition: opacity .7s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+
+  @media (min-width: 1180px) { .hgrid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) {
+    :root { --rail: 0px; }
+    .rail { display: none; }
+    .main { margin-left: 0; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .inner { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+    .dock { display: flex; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; justify-content: space-between; gap: 2px; padding: 8px max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: rgba(8, 12, 17, .9); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+    .dock a { flex: 1; min-width: 0; text-align: center; text-decoration: none; font-size: 11.5px; font-family: var(--font-mono); color: var(--muted); padding: 10px 2px; border-radius: 8px; transition: color .2s, background .2s; }
+    .dock a.on { color: var(--fg); background: var(--panel-2); }
+    section { padding-top: 64px; }
+    .hero { padding-top: 40px; }
+    .pane { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 26px; }
+    .skills, .two, .cbox { grid-template-columns: minmax(0, 1fr); }
+    .cbox { padding: 26px; }
+  }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tl { padding-left: 22px; }
+    .tl article::before { left: -29px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .mt, .dot, .pipe li, .dgrid i, .caret { animation: none; }
+    .marq { overflow-x: auto; }
+    .pane { animation: none; }
+  }
+</style>
+
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="prog"></div>
+
+<aside class="rail" aria-label="Site">
+  <a class="brand" href="#top"><span class="logo">AM</span><span><b>Afnan M</b><small>Data Analyst</small></span></a>
+  <nav class="menu" id="menu" aria-label="Sections">
+    <div class="ind" id="ind"></div>
+    <a href="#top" data-s="top" class="on">Home</a>
+    <a href="#projects" data-s="projects">Projects</a>
+    <a href="#experience" data-s="experience">Experience</a>
+    <a href="#skills" data-s="skills">Skills</a>
+    <a href="#contact" data-s="contact">Contact</a>
+  </nav>
+  <div class="state">
+    <div class="live"><span class="dot"></span>Open to work</div>
+    <div>Kozhikode, Kerala</div>
+    <div id="clock">--:-- IST</div>
+  </div>
+</aside>
+
+<nav class="dock" id="dock" aria-label="Sections">
+  <a href="#top" data-s="top" class="on">Home</a>
+  <a href="#projects" data-s="projects">Projects</a>
+  <a href="#experience" data-s="experience">Experience</a>
+  <a href="#skills" data-s="skills">Skills</a>
+  <a href="#contact" data-s="contact">Contact</a>
+</nav>
+
+<main class="main" id="top">
+  <section class="hero" data-sec="top">
+    <div class="inner">
+      <div class="hgrid">
+        <div>
+          <p class="label">Data Analyst</p>
+          <h1>Afnan M</h1>
+          <p class="lede">I turn messy tables into <span class="rot" id="rot">KPIs</span>.</p>
+          <p class="sub">BCA (Data Science &amp; AI) graduate with hands-on experience in SQL, Power BI, Python and Excel. I have completed five data analysis projects, from an end-to-end supply chain analysis to an e-commerce dashboard built on 100,000 orders. Open to relocation.</p>
+          <div class="actions">
+            <a class="btn primary" href="#projects">View projects</a>
+            <a class="btn" href="https://github.com/afnanm15" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn" href="https://www.linkedin.com/in/afnanm15" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+        <div class="term" id="term">
+          <div class="tbar"><i></i><i></i><i></i><span>analyst.sql</span></div>
+<pre class="code" id="typed"><span class="k">SELECT</span> name, role, location, status
+<span class="k">FROM</span>   analyst
+<span class="k">WHERE</span>  name = <span class="s">'Afnan M'</span>;</pre>
+          <div class="result">
+            <table>
+              <thead><tr><th>name</th><th>role</th><th>location</th><th>status</th></tr></thead>
+              <tbody><tr><td>Afnan M</td><td>Data Analyst</td><td>Kozhikode, Kerala</td><td>open_to_relocation</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="stats rv" style="margin-top:36px">
+        <div class="stat"><b data-count="5">5</b><span>data analysis projects</span></div>
+        <div class="stat"><b data-count="378661">378,661</b><span>Kickstarter rows analyzed in SQL</span></div>
+        <div class="stat"><b data-count="100000">100,000</b><span>e-commerce orders analyzed</span></div>
+        <div class="stat"><b data-count="1375">1,375</b><span>shipments across 10 tables</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" data-sec="projects">
+    <div class="inner">
+      <p class="label">Projects</p>
+      <h2>Five projects, one tab each</h2>
+      <div class="tabs" role="tablist" aria-label="Projects" id="tabs">
+        <button class="tab" role="tab" id="t-supply" aria-controls="p-supply" aria-selected="true" data-p="supply">Supply Chain</button>
+        <button class="tab" role="tab" id="t-ecom" aria-controls="p-ecom" aria-selected="false" data-p="ecom" tabindex="-1">E-Commerce</button>
+        <button class="tab" role="tab" id="t-churn" aria-controls="p-churn" aria-selected="false" data-p="churn" tabindex="-1">Customer Churn</button>
+        <button class="tab" role="tab" id="t-kick" aria-controls="p-kick" aria-selected="false" data-p="kick" tabindex="-1">Kickstarter</button>
+        <button class="tab" role="tab" id="t-clean" aria-controls="p-clean" aria-selected="false" data-p="clean" tabindex="-1">Data Cleaning</button>
+      </div>
+
+      <div class="pane" role="tabpanel" id="p-supply" aria-labelledby="t-supply">
+        <div>
+          <div class="krow"><p class="kind">End-to-end project</p><a class="gh" href="https://github.com/afnanm15/supply-chain-delivery-performance-analysis" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <h3>Supply Chain &amp; Delivery Performance Analysis</h3>
+          <ul class="tags"><li>SQL</li><li>Python (Pandas)</li><li>Excel</li><li>Power BI</li><li>DAX</li><li>Power Query</li></ul>
+          <ul class="points">
+            <li>Analyzed <b>1,375 shipment records</b> across <b>10 cleaned tables</b> covering supplier, warehouse, procurement and logistics operations (January 2025 to January 2026).</li>
+            <li>Cleaned and validated the data with Python (Pandas) and Excel, fixing missing values, duplicates and inconsistent data types.</li>
+            <li>Used SQL to analyze delivery KPIs, including a <b>63.71% on-time delivery rate</b> (855 of 1,342 delivered shipments) and a 3.57-day average delay among late deliveries.</li>
+            <li>Built a 4-page interactive Power BI dashboard. Air freight shipping cost came to ₹1.24 crore across 212 delivered shipments.</li>
+          </ul>
+        </div>
+        <div class="viz glow">
+          <h4>Delivery performance</h4>
+          <div class="ringbox">
+            <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="54"></circle><circle class="fgc" cx="60" cy="60" r="54" data-off="123.13" style="stroke-dashoffset:123.13"></circle></svg><b><span data-count="63.71" data-dec="2" data-suf="%">63.71%</span></b></div>
+            <div class="ringtxt"><strong>On-time delivery</strong><br>855 of 1,342 delivered shipments arrived on time.</div>
+          </div>
+          <div class="brow"><div class="lab"><span>On-time, Zenith Systems</span><span>33.33%</span></div><div class="track"><div class="fill warn" data-w="33.33" style="width:33.33%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Late-delivery rate, Mumbai West DC</span><span>41.78%</span></div><div class="track"><div class="fill warn" data-w="41.78" style="width:41.78%"></div></div></div>
+          <p class="cap">Zenith Systems and Mumbai West DC were the two weakest points found.</p>
+        </div>
+
+        <div class="shots" data-g="supply" aria-label="Power BI dashboard pages">
+          <div class="shead">
+            <div>
+              <p class="kind" style="margin-bottom:4px">Power BI dashboard</p>
+              <h4>Four report pages, built from the cleaned data model</h4>
+            </div>
+            <div class="sbtns" role="tablist" aria-label="Dashboard pages">
+              <button type="button" class="sb on" role="tab" aria-selected="true" data-i="0"><span>Overview</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="1"><span>Delivery</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="2"><span>Suppliers</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="3"><span>Cost</span></button>
+            </div>
+          </div>
+          <figure class="frame">
+            <div class="fbar"><i></i><i></i><i></i><span class="fname">Executive Overview</span><em>Click to enlarge</em></div>
+            <button type="button" class="fimg fopen" aria-label="Open the dashboard page full size">
+              <img class="gimg" src="supply-1.jpg" width="1333" height="753" alt="Executive Overview page of the Power BI dashboard showing on-time delivery of 63.71%, 487 late deliveries and a total shipping cost of 24.05M" decoding="async">
+            </button>
+            <figcaption class="fcap">On-time delivery of 63.71%, 487 late deliveries, an average delay of 3.57 days and an average supplier rating of 4.09. Road carries 62.01% of late shipments.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="p-ecom" aria-labelledby="t-ecom" hidden>
+        <div>
+          <div class="krow"><p class="kind">SQL · Power BI</p><a class="gh" href="https://github.com/afnanm15/ecommerce-business-analysis" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <h3>E-Commerce Business Analysis Using SQL and Power BI</h3>
+          <ul class="tags"><li>SQL</li><li>Power BI</li><li>DAX measures</li></ul>
+          <ul class="points">
+            <li>Analyzed a synthetic Indian e-commerce dataset of <b>100,000 orders</b> across multiple related tables, covering revenue, order volume, profitability and order status.</li>
+            <li>Created Power BI measures (Revenue, Profit, Average Order Value, Profit Margin, Delivered Revenue) and built an interactive KPI dashboard with category, order-status and delivery-state visuals.</li>
+            <li>Identified an approximately <b>53.5% revenue increase</b> from November to December 2025.</li>
+          </ul>
+        </div>
+        <div class="viz glow">
+          <h4>Revenue index, Nov 2025 = 100</h4>
+          <div class="brow"><div class="lab"><span>November 2025</span><span>100</span></div><div class="track"><div class="fill" data-w="62.5" style="width:62.5%"></div></div></div>
+          <div class="brow"><div class="lab"><span>December 2025</span><span>about 153.5</span></div><div class="track"><div class="fill" data-w="95.9" style="width:95.9%"></div></div></div>
+          <p class="cap">Bars are drawn to scale from the roughly 53.5% increase.</p>
+          <div class="tiles" style="margin:18px 0 0"><div class="tile"><b data-count="100000">100,000</b><span>orders</span></div><div class="tile"><b data-count="53.5" data-dec="1" data-pre="~" data-suf="%">~53.5%</b><span>revenue rise</span></div><div class="tile"><b data-count="5">5</b><span>DAX measures</span></div></div>
+        </div>
+
+        <div class="shots" data-g="ecom" aria-label="E-commerce Power BI dashboard views">
+          <div class="shead">
+            <div>
+              <p class="kind" style="margin-bottom:4px">Power BI dashboard</p>
+              <h4>One report, filtered by order status</h4>
+            </div>
+            <div class="sbtns" role="tablist" aria-label="Order status views">
+              <button type="button" class="sb on" role="tab" aria-selected="true" data-i="0"><span>All orders</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="1"><span>Delivered</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="2"><span>Cancelled</span></button>
+            </div>
+          </div>
+          <figure class="frame">
+            <div class="fbar"><i></i><i></i><i></i><span class="fname">E-Commerce Business Analysis: All Orders</span><em>Click to enlarge</em></div>
+            <button type="button" class="fimg fopen" aria-label="Open the dashboard view full size">
+              <img class="gimg" src="ecom-1.jpg" width="1342" height="748" alt="E-Commerce Business Analysis dashboard for all orders showing 100K orders, 2.45bn revenue, 197.29M profit and an 8.05% profit margin" decoding="async">
+            </button>
+            <figcaption class="fcap">All 100K orders: ₹2.45bn total revenue, ₹197.29M profit, an average order value of ₹24.50K and an 8.05% profit margin. Electronics leads revenue by category.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="p-churn" aria-labelledby="t-churn" hidden>
+        <div>
+          <div class="krow"><p class="kind">Python · EDA</p><a class="gh" href="https://github.com/afnanm15/Customer-Churn-Analysis" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <h3>Customer Churn Analysis and Retention Insights</h3>
+          <ul class="tags"><li>Python</li><li>Pandas</li><li>Matplotlib</li><li>Seaborn</li><li>Jupyter Notebook</li></ul>
+          <ul class="points">
+            <li>Performed EDA on <b>7,043 customer records</b> across <b>21 columns</b> (after minor cleaning), created <b>six visualizations</b> and turned the results into retention recommendations.</li>
+          </ul>
+          <p class="kind" style="margin:22px 0 10px">Key findings</p>
+          <ul class="points">
+            <li>The overall churn rate is <b>26.54%</b>.</li>
+            <li>New customers (0 to 12 months) churn at <b>47.44%</b>.</li>
+            <li>Month-to-month contracts churn at <b>42.71%</b>, against 11.27% for one-year and 2.83% for two-year contracts.</li>
+            <li>Month-to-month Fiber optic customers have the highest churn rate, <b>54.61%</b>.</li>
+            <li>Churned customers paid more per month on average (<b>₹74.44</b> against ₹61.27) and stayed for a shorter time (<b>17.98</b> months against 37.57).</li>
+          </ul>
+          <p class="kind" style="margin:22px 0 10px">Recommended actions</p>
+          <ul class="points">
+            <li><b>High priority:</b> investigate Fiber optic monthly customers, improve new-customer onboarding and improve month-to-month retention.</li>
+            <li><b>Medium priority:</b> review pricing and packages, and monitor early retention.</li>
+          </ul>
+        </div>
+        <div class="viz glow">
+          <h4>Churn rate by segment</h4>
+          <div class="brow"><div class="lab"><span>Two-year contracts</span><span>2.83%</span></div><div class="track"><div class="fill" data-w="2.83" style="width:2.83%"></div></div></div>
+          <div class="brow"><div class="lab"><span>One-year contracts</span><span>11.27%</span></div><div class="track"><div class="fill" data-w="11.27" style="width:11.27%"></div></div></div>
+          <div class="brow"><div class="lab"><span>All customers</span><span>26.54%</span></div><div class="track"><div class="fill" data-w="26.54" style="width:26.54%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Month-to-month contracts</span><span>42.71%</span></div><div class="track"><div class="fill warn" data-w="42.71" style="width:42.71%"></div></div></div>
+          <div class="brow"><div class="lab"><span>New customers (0 to 12 months)</span><span>47.44%</span></div><div class="track"><div class="fill warn" data-w="47.44" style="width:47.44%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Month-to-month Fiber optic</span><span>54.61%</span></div><div class="track"><div class="fill warn" data-w="54.61" style="width:54.61%"></div></div></div>
+          <p class="cap">Bars show the churn percentage on a 0 to 100% scale. Amber marks the high-priority segments.</p>
+          <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0 0">
+            <div class="tile"><b data-count="37.57" data-dec="2">37.57</b><span>avg tenure, stayed (months)</span></div>
+            <div class="tile"><b data-count="17.98" data-dec="2">17.98</b><span>avg tenure, churned (months)</span></div>
+            <div class="tile"><b data-count="61.27" data-dec="2" data-pre="₹">₹61.27</b><span>avg monthly charge, stayed</span></div>
+            <div class="tile"><b data-count="74.44" data-dec="2" data-pre="₹">₹74.44</b><span>avg monthly charge, churned</span></div>
+          </div>
+          <p class="cap">The benefits of the recommendations are expected, not measured results.</p>
+        </div>
+
+        <div class="shots contain" data-g="churn" aria-label="Customer churn charts">
+          <div class="shead">
+            <div>
+              <p class="kind" style="margin-bottom:4px">Python charts</p>
+              <h4>Six visualizations from the churn analysis</h4>
+            </div>
+            <div class="sbtns" role="tablist" aria-label="Churn charts">
+              <button type="button" class="sb on" role="tab" aria-selected="true" data-i="0"><span>Overview</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="1"><span>Contract</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="2"><span>Heatmap</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="3"><span>Tenure group</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="4"><span>Charges</span></button>
+              <button type="button" class="sb" role="tab" aria-selected="false" data-i="5"><span>Tenure</span></button>
+            </div>
+          </div>
+          <figure class="frame">
+            <div class="fbar"><i></i><i></i><i></i><span class="fname">Customer Churn Distribution</span><em>Click to enlarge</em></div>
+            <button type="button" class="fimg fopen" aria-label="Open the chart full size">
+              <img class="gimg" src="churn-1.jpg" width="1460" height="1650" alt="Donut chart of 7,043 customers: 26.5 percent churned (1,869) and 73.5 percent stayed (5,174)" decoding="async">
+            </button>
+            <figcaption class="fcap">Of 7,043 customers, 1,869 churned (26.5%) and 5,174 stayed (73.5%).</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="p-kick" aria-labelledby="t-kick" hidden>
+        <div>
+          <div class="krow"><p class="kind">SQL analysis</p><a class="gh" href="https://github.com/afnanm15/kickstarter-campaign-analysis" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <h3>Kickstarter Success Factors</h3>
+          <ul class="tags"><li>SQL</li><li>SQLite</li><li>DB Browser for SQLite</li></ul>
+          <ul class="points">
+            <li>Used SQL to find which campaign characteristics are associated with success on Kickstarter, across about <b>378,661 campaigns</b> and <b>15 columns</b>.</li>
+            <li>Calculated goal achievement, grouped campaigns by funding-goal range, backer count, category, country and launch timing, and compared success rates.</li>
+          </ul>
+          <p class="sub-h">Key findings</p>
+          <ul class="points">
+            <li><b>Smaller goals succeeded more often.</b> Campaigns asking for under $5K had a 50.8% success rate, against 11.61% for $100K and above.</li>
+            <li><b>Backers tracked success closely.</b> Campaigns with 0 to 10 backers succeeded 4.29% of the time, and those with 1,000 or more backers 98.42%.</li>
+            <li><b>Categories differed.</b> Dance reached a 69.52% success rate.</li>
+            <li><b>Some campaigns far exceeded their goals.</b> The average goal was $10,162.96 and the average pledged amount $24,099.78, with an average goal achievement of 855.75%, pulled up by extreme campaigns.</li>
+          </ul>
+          <p class="sub-h">What it suggests</p>
+          <ul class="points">
+            <li>Set realistic funding targets and focus on attracting backers early.</li>
+            <li>Use category success rates as a benchmark when planning a campaign.</li>
+          </ul>
+        </div>
+        <div class="viz glow">
+          <h4>Success rate by segment</h4>
+          <div class="brow"><div class="lab"><span>Backers: 1,000 or more</span><span>98.42%</span></div><div class="track"><div class="fill" data-w="98.42" style="width:98.42%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Category: Dance</span><span>69.52%</span></div><div class="track"><div class="fill" data-w="69.52" style="width:69.52%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Goal: under $5K</span><span>50.8%</span></div><div class="track"><div class="fill" data-w="50.8" style="width:50.8%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Goal: $100K and above</span><span>11.61%</span></div><div class="track"><div class="fill warn" data-w="11.61" style="width:11.61%"></div></div></div>
+          <div class="brow"><div class="lab"><span>Backers: 0 to 10</span><span>4.29%</span></div><div class="track"><div class="fill warn" data-w="4.29" style="width:4.29%"></div></div></div>
+          <p class="cap">Bars use a 0 to 100% scale. These are patterns in historical data, not proof that one factor causes success.</p>
+          <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0 0">
+            <div class="tile"><b data-count="10162.96" data-dec="2" data-pre="$">$10,162.96</b><span>average funding goal</span></div>
+            <div class="tile"><b data-count="24099.78" data-dec="2" data-pre="$">$24,099.78</b><span>average pledged amount</span></div>
+            <div class="tile" style="grid-column:1/-1"><b data-count="855.75" data-dec="2" data-suf="%">855.75%</b><span>average goal achievement, influenced by extreme campaigns</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" role="tabpanel" id="p-clean" aria-labelledby="t-clean" hidden>
+        <div>
+          <div class="krow"><p class="kind">Excel · Power Query · SQL</p><a class="gh" href="https://github.com/afnanm15/messy-data-cleaning-showcase" target="_blank" rel="noopener">View on GitHub ↗</a></div>
+          <h3>Messy Data Cleaning and Quality Analysis</h3>
+          <ul class="tags"><li>Microsoft Excel</li><li>Power Query</li><li>SQL</li><li>SQLite</li><li>GitHub</li></ul>
+          <ul class="points">
+            <li>Assessed, cleaned and audited a messy employee pay equity dataset of <b>96,900 rows</b> and <b>19 columns</b>.</li>
+            <li>Used Power Query to trim and standardize text, handle selected missing values, transform dates, apply data types and create a numeric salary column from raw salary text.</li>
+            <li>Used SQL to audit the original data for missing values, duplicate Employee IDs, numerical ranges, hire-date ranges, category consistency and salary conversion.</li>
+            <li>Documented the cleaning decisions and organized the project into Raw, Cleaned, SQL and Documentation folders.</li>
+          </ul>
+          <p class="sub-h">Key findings</p>
+          <ul class="points">
+            <li>The original and cleaned worksheets both contain <b>96,900 rows</b>.</li>
+            <li>The SQL audit found <b>no duplicate Employee IDs</b>.</li>
+            <li>Text standardization and data transformations were applied with Power Query, and the raw file was kept so every change can be checked.</li>
+          </ul>
+          <p class="sub-h">Known limitation</p>
+          <ul class="points">
+            <li>The converted salary column needs more validation. Some negative-looking raw salary values appear positive after conversion, so it should not be used for salary conclusions yet.</li>
+          </ul>
+        </div>
+        <div class="viz glow">
+          <h4>Cleaning workflow</h4>
+          <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="tile"><b data-count="96900">96,900</b><span>rows, original</span></div>
+            <div class="tile"><b data-count="96900">96,900</b><span>rows, cleaned</span></div>
+            <div class="tile"><b data-count="0">0</b><span>duplicate Employee IDs found</span></div>
+            <div class="tile"><b data-count="19">19</b><span>columns</span></div>
+          </div>
+          <div class="dgrid" data-cols="19" data-rows="8" data-mode="messy"></div>
+          <ul class="pipe"><li style="--i:0">Assess</li><li style="--i:1">Clean</li><li style="--i:2">Audit</li><li style="--i:3">Validate</li><li style="--i:4">Document</li></ul>
+          <p class="cap">Amber cells stand for problem values being cleared. The grid is an illustration, not the real data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" data-sec="experience">
+    <div class="inner">
+      <p class="label">Experience</p>
+      <h2>Work and industry training</h2>
+      <div class="tl">
+        <article class="rv">
+          <p class="when">Mar 2026 – Apr 2026</p>
+          <h3>AI Intern</h3>
+          <p class="where">Victor Chasex Pvt. Ltd. (Networkers Home), Bengaluru</p>
+          <p>Developed AI-powered web applications on the Antigravity platform, with backend functionality and structured data workflows using Supabase and API integrations. Added Google Authentication and worked with technical mentors to test, optimize and deploy features.</p>
+        </article>
+        <article class="rv">
+          <p class="when">Industry training</p>
+          <h3>IBM: Stock Price Forecasting</h3>
+          <p class="where">Python, LSTM</p>
+          <p>Built an LSTM stock price forecasting model using Pandas and NumPy, with Matplotlib trend visualizations.</p>
+        </article>
+        <article class="rv">
+          <p class="when">Virtual industry training</p>
+          <h3>TCS iON: Customer Behavior &amp; Buying Trends Prediction</h3>
+          <p>Performed EDA, data cleaning and feature engineering on customer data, then applied machine learning for behavior prediction.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" data-sec="skills">
+    <div class="inner">
+      <p class="label">Skills</p>
+      <h2>Tools I work with</h2>
+      <div class="marq rv"><div class="mt" id="m1"><span>SQL</span><span>Power BI</span><span>DAX</span><span>Power Query</span><span>Excel</span><span>Pivot Tables</span><span>XLOOKUP</span><span>INDEX-MATCH</span><span>Python</span><span>Pandas</span><span>NumPy</span></div></div>
+      <div class="marq rev rv"><div class="mt" id="m2"><span>Matplotlib</span><span>Seaborn</span><span>Jupyter Notebook</span><span>EDA</span><span>Data Cleaning</span><span>Statistics</span><span>Scikit-Learn</span><span>Git</span><span>GitHub</span><span>Supabase</span><span>REST APIs</span></div></div>
+      <div class="skills">
+        <div class="skill rv glow"><h3>Languages and databases</h3><p>SQL (Joins, Aggregations, Filtering), Python</p></div>
+        <div class="skill rv glow"><h3>Microsoft Excel</h3><p>VLOOKUP, XLOOKUP, INDEX-MATCH, Pivot Tables, Pivot Charts, Conditional Formatting, Dashboard Creation</p></div>
+        <div class="skill rv glow"><h3>Power BI</h3><p>DAX Measures, Power Query, KPIs, Interactive Dashboards, Data Visualization</p></div>
+        <div class="skill rv glow"><h3>Data analysis in Python</h3><p>Pandas, NumPy, Data Cleaning, EDA, Statistics, Matplotlib, Seaborn, Jupyter Notebook</p></div>
+        <div class="skill rv glow"><h3>Machine learning and tools</h3><p>Scikit-Learn, LSTM, Git, GitHub, Supabase, REST APIs</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="inner two">
+      <div class="rv">
+        <p class="label">Education</p>
+        <ul class="plain"><li><b>BCA (Data Science &amp; Artificial Intelligence)</b><br>Yenepoya University, Bengaluru · 2023 – 2026</li></ul>
+      </div>
+      <div class="rv">
+        <p class="label">Certifications</p>
+        <ul class="plain">
+          <li><b>Artificial Intelligence &amp; Machine Learning Graduate</b>, IBM (June 2026)</li>
+          <li><b>Microsoft Power BI Data Analyst</b>, Coursera</li>
+          <li><b>Probability &amp; Statistics for Machine Learning &amp; Data Science</b>, Coursera</li>
+          <li><b>Scikit-Learn for Machine Learning Classification Problems</b>, Coursera</li>
+          <li><b>Basic Statistics in Python</b> (Correlations and T-Tests), Coursera</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" data-sec="contact">
+    <div class="inner">
+      <div class="cbox rv glow">
+        <div>
+          <p class="label">Contact</p>
+          <h2>Let's talk</h2>
+          <p>I am looking for entry-level Data Analyst roles and related fields such as Business Intelligence and analytics. I am open to relocation.</p>
+        </div>
+        <dl>
+          <dt>Email</dt>
+          <dd><a href="mailto:afnanmoyorath015@gmail.com">afnanmoyorath015@gmail.com</a><button class="copy" type="button" data-copy="afnanmoyorath015@gmail.com">Copy</button></dd>
+          <dt>Phone</dt>
+          <dd><span>+91 9745956838</span><button class="copy" type="button" data-copy="+91 9745956838">Copy</button></dd>
+          <dt>LinkedIn</dt>
+          <dd><a href="https://www.linkedin.com/in/afnanm15" target="_blank" rel="noopener">linkedin.com/in/afnanm15</a></dd>
+          <dt>GitHub</dt>
+          <dd><a href="https://github.com/afnanm15" target="_blank" rel="noopener">github.com/afnanm15</a></dd>
+        </dl>
+      </div>
+      <footer><span>Afnan M · Kozhikode, Kerala</span><span>© 2026</span></footer>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  /* clock */
+  function tick() {
+    try {
+      var t = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+      $('#clock').textContent = t + ' IST';
+    } catch (e) {}
+  }
+  tick(); setInterval(tick, 20000);
+
+  /* count up */
+  function fmt(el, v) {
+    var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+    return (el.getAttribute('data-pre') || '') + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (el.getAttribute('data-suf') || '');
+  }
+  function countUp(el) {
+    var to = parseFloat(el.getAttribute('data-count'));
+    if (reduce) { el.textContent = fmt(el, to); return; }
+    var t0 = null, d = 1300;
+    function f(ts) {
+      if (t0 === null) t0 = ts;
+      var p = Math.min((ts - t0) / d, 1), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(el, to * e);
+      if (p < 1) requestAnimationFrame(f); else el.textContent = fmt(el, to);
+    }
+    requestAnimationFrame(f);
+  }
+
+  /* typed query */
+  var term = $('#term'), typed = $('#typed');
+  (function typeQuery() {
+    if (reduce || !term || !typed) return;
+    var walker = document.createTreeWalker(typed, NodeFilter.SHOW_TEXT, null, false), nodes = [], full = [], n;
+    while ((n = walker.nextNode())) { nodes.push(n); full.push(n.nodeValue); n.nodeValue = ''; }
+    term.classList.add('wait');
+    var caret = document.createElement('span'); caret.className = 'caret'; typed.appendChild(caret);
+    var ni = 0, ci = 0;
+    function step() {
+      if (ni >= nodes.length) { setTimeout(function () { term.classList.remove('wait'); }, 350); return; }
+      ci++;
+      nodes[ni].nodeValue = full[ni].slice(0, ci);
+      caret.parentNode.removeChild(caret);
+      nodes[ni].parentNode.insertBefore(caret, nodes[ni].nextSibling);
+      if (ci >= full[ni].length) { ni++; ci = 0; }
+      setTimeout(step, 22 + Math.random() * 30);
+    }
+    setTimeout(step, 500);
+  })();
+
+  /* rotating word */
+  (function () {
+    var el = $('#rot'); if (!el || reduce) return;
+    var words = ['KPIs', 'dashboards', 'clear answers', 'decisions'], i = 0;
+    setInterval(function () {
+      el.classList.add('out');
+      setTimeout(function () {
+        i = (i + 1) % words.length; el.textContent = words[i];
+        el.classList.remove('out'); el.classList.add('in');
+        void el.offsetWidth; el.classList.remove('in');
+      }, 360);
+    }, 2600);
+  })();
+
+  /* dataset grids */
+  function seeded(seed) { var s = seed; return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+  function buildGrid(g) {
+    var cols = +g.getAttribute('data-cols'), rows = +g.getAttribute('data-rows'), mode = g.getAttribute('data-mode');
+    var rnd = seeded(cols * 31 + rows), bad = [];
+    g.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    for (var i = 0; i < cols * rows; i++) {
+      var c = document.createElement('i');
+      c.style.setProperty('--d', (rnd() * 3).toFixed(2) + 's');
+      if (mode === 'messy' && rnd() < 0.16) { c.className = 'bad'; bad.push(c); }
+      g.appendChild(c);
+    }
+    g._bad = bad;
+  }
+  function runClean(g) {
+    if (!g._bad) return;
+    g._bad.forEach(function (c) { c.className = 'bad'; });
+    if (reduce) { g._bad.forEach(function (c) { c.className = ''; }); return; }
+    g._bad.forEach(function (c, k) { setTimeout(function () { c.className = ''; }, 500 + k * (2600 / g._bad.length)); });
+  }
+  $$('.dgrid').forEach(buildGrid);
+
+  /* project tabs */
+  var tabs = $$('.tab');
+  function play(panel) {
+    $$('.fill', panel).forEach(function (f) { f.style.width = '0%'; });
+    $$('.fgc', panel).forEach(function (r) { r.style.strokeDashoffset = '339.29'; });
+    void panel.offsetWidth;
+    requestAnimationFrame(function () {
+      $$('.fill', panel).forEach(function (f) { f.style.width = f.getAttribute('data-w') + '%'; });
+      $$('.fgc', panel).forEach(function (r) { r.style.strokeDashoffset = r.getAttribute('data-off'); });
+    });
+    $$('[data-count]', panel).forEach(countUp);
+    $$('.dgrid', panel).forEach(runClean);
+  }
+  function select(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var p = document.getElementById(t.getAttribute('aria-controls'));
+      p.hidden = !on;
+    });
+    if (focus) tab.focus();
+    play(document.getElementById(tab.getAttribute('aria-controls')));
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(t); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, j = -1;
+      if (k === 'ArrowRight') j = (i + 1) % tabs.length;
+      else if (k === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+      else if (k === 'Home') j = 0;
+      else if (k === 'End') j = tabs.length - 1;
+      if (j > -1) { e.preventDefault(); select(tabs[j], true); }
+    });
+  });
+
+  /* duplicate marquee content for a seamless loop */
+  ['m1', 'm2'].forEach(function (id) {
+    var m = document.getElementById(id); if (!m) return;
+    m.innerHTML = m.innerHTML + m.innerHTML;
+  });
+
+  /* glow follows pointer */
+  $$('.glow').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* copy buttons */
+  $$('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+      var fallback = function () {
+        var target = btn.parentElement.querySelector('a, span');
+        if (target) { var r = document.createRange(); r.selectNodeContents(target); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+
+  /* scroll reveal and counters, only for blocks below the fold */
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.remove('rv-pre');
+        $$('[data-count]', en.target).forEach(countUp);
+        io.unobserve(en.target);
+      });
+    }, { threshold: 0.12 });
+    $$('.rv').forEach(function (el) {
+      el.classList.add('rv');
+      if (el.getBoundingClientRect().top > window.innerHeight * 0.9) { el.classList.add('rv-pre'); }
+      else { $$('[data-count]', el).forEach(countUp); }
+      io.observe(el);
+    });
+  }
+
+  /* dashboard galleries */
+  var GALS = {
+    supply: [
+      { f: 'supply-1.jpg', n: 'Executive Overview', a: 'Executive Overview page of the Power BI dashboard showing on-time delivery of 63.71%, 487 late deliveries and a total shipping cost of 24.05M', c: 'On-time delivery of 63.71%, 487 late deliveries, an average delay of 3.57 days and an average supplier rating of 4.09. Road carries 62.01% of late shipments.' },
+      { f: 'supply-2.jpg', n: 'Delivery Performance Analysis', a: 'Delivery Performance page of the Power BI dashboard with monthly on-time and late trends, late shipments by transport mode, delays by product category and a delay distribution', c: 'Monthly on-time and late trends from January 2025 to January 2026, late shipments by transport mode, delays by product category and the spread of delay days.' },
+      { f: 'supply-3.jpg', n: 'Supplier & Warehouse Analysis', a: 'Supplier and Warehouse page of the Power BI dashboard with a supplier ranking, a quality versus delivery score scatter plot, a warehouse late-delivery heat table and average delay by supplier', c: 'Supplier ranking by on-time rate (Delta Systems at 100%), quality score against delivery score, and warehouse late-delivery risk led by Mumbai West DC at 41.78%.' },
+      { f: 'supply-4.jpg', n: 'Cost & Business Insights', a: 'Cost and Business Insights page of the Power BI dashboard with shipping cost by transport mode, a cost map by warehouse location and three business recommendations', c: 'Total shipping cost of 24.05M and 50.10K per order. Air freight costs the most, and the page ends with three business recommendations.' }
+    ],
+    churn: [
+      { f: 'churn-1.jpg', n: 'Customer Churn Distribution', a: 'Donut chart of 7,043 customers: 26.5 percent churned (1,869) and 73.5 percent stayed (5,174)', c: 'Of 7,043 customers, 1,869 churned (26.5%) and 5,174 stayed (73.5%).' },
+      { f: 'churn-2.jpg', n: 'Churn Rate by Contract Type', a: 'Bar chart of churn rate by contract type: month-to-month 42.71 percent, one year 11.27 percent, two year 2.83 percent', c: 'Month-to-month contracts churn at 42.71% (1,655 of 3,875), against 11.27% for one-year (166 of 1,473) and 2.83% for two-year contracts (48 of 1,695).' },
+      { f: 'churn-3.jpg', n: 'Churn Rate by Contract and Internet Service', a: 'Heatmap of churn rate by contract type and internet service, highest at 54.61 percent for month-to-month Fiber optic customers', c: 'Month-to-month Fiber optic customers have the highest churn at 54.61%, ahead of month-to-month DSL at 32.22%. Two-year customers with no internet service churn least, at 0.78%.' },
+      { f: 'churn-4.jpg', n: 'Churn Rate by Tenure Group', a: 'Bar chart of churn rate by tenure group: new 47.44 percent, medium 25.54 percent, long-term 11.93 percent', c: 'New customers churn at 47.44% (1,037 of 2,186), medium-tenure customers at 25.54% (474 of 1,856) and long-term customers at 11.93% (358 of 3,001).' },
+      { f: 'churn-5.jpg', n: 'Average Monthly Charges: Stayed vs Churned', a: 'Bar chart of average monthly charges: 61.27 rupees for customers who stayed and 74.44 rupees for customers who churned', c: 'Customers who churned paid more per month on average (\u20b974.44) than customers who stayed (\u20b961.27).' },
+      { f: 'churn-6.jpg', n: 'Average Customer Tenure: Stayed vs Churned', a: 'Bar chart of average tenure: 37.57 months for customers who stayed and 17.98 months for customers who churned', c: 'Customers who stayed had an average tenure of 37.57 months, against 17.98 months for customers who churned.' }
+    ],
+    ecom: [
+      { f: 'ecom-1.jpg', n: 'E-Commerce Business Analysis: All Orders', a: 'E-Commerce Business Analysis dashboard for all orders showing 100K orders, 2.45bn revenue, 197.29M profit and an 8.05% profit margin', c: 'All 100K orders: \u20b92.45bn total revenue, \u20b9197.29M profit, an average order value of \u20b924.50K and an 8.05% profit margin. Electronics leads revenue by category.' },
+      { f: 'ecom-2.jpg', n: 'E-Commerce Business Analysis: Delivered Orders', a: 'E-Commerce Business Analysis dashboard filtered to delivered orders showing 81K orders, 1.98bn revenue, 158.63M profit and a 7.99% profit margin', c: 'Filtered to delivered orders with the order-status slicer: 81K orders, \u20b91.98bn revenue, \u20b9158.63M profit and a 7.99% profit margin.' },
+      { f: 'ecom-3.jpg', n: 'E-Commerce Business Analysis: Cancelled Orders', a: 'E-Commerce Business Analysis dashboard filtered to cancelled orders showing 8K orders, 192.97M revenue, 16.13M profit and an 8.36% profit margin', c: 'Filtered to cancelled orders: 8K orders, \u20b9192.97M revenue and \u20b916.13M profit. Every card, chart and ranking on the page updates with the slicer.' }
+    ]
+  };
+  function gallery(box, data) {
+    var btns = $$('.sb', box), img = $('.gimg', box), nm = $('.fname', box), cap = $('.fcap', box), opener = $('.fopen', box), cur = 0, timer = null, manual = false;
+    var lb = document.createElement('div');
+    lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Dashboard preview');
+    lb.innerHTML = '<button type="button" class="x" aria-label="Close">\u2715</button><button type="button" class="pv" aria-label="Previous">\u2039</button><button type="button" class="nx" aria-label="Next">\u203A</button><figure><img alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(lb);
+    var limg = $('img', lb), lcap = $('figcaption', lb);
+    function show(i, user) {
+      cur = (i + data.length) % data.length;
+      var d = data[cur];
+      btns.forEach(function (b, k) { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', k === cur ? 'true' : 'false'); b.classList.remove('auto'); });
+      if (img.getAttribute('src') !== d.f) {
+        if (reduce) { img.src = d.f; }
+        else { img.classList.add('swap'); setTimeout(function () { img.src = d.f; img.classList.remove('swap'); }, 220); }
+      }
+      img.alt = d.a; nm.textContent = d.n; cap.textContent = d.c;
+      limg.src = d.f; limg.alt = d.a; lcap.textContent = d.n + '. ' + d.c;
+      if (!user && !manual && !reduce) { void btns[cur].offsetWidth; btns[cur].classList.add('auto'); }
+    }
+    function visible() { var r = box.getBoundingClientRect(); return r.height > 0 && r.top < window.innerHeight * 0.8 && r.bottom > window.innerHeight * 0.2 && !lb.classList.contains('open'); }
+    function loop() {
+      clearInterval(timer);
+      if (manual || reduce) return;
+      btns[cur].classList.add('auto');
+      timer = setInterval(function () { if (visible() && !box.matches(':hover')) show(cur + 1); }, 6000);
+    }
+    btns.forEach(function (b, k) { b.addEventListener('click', function () { manual = true; clearInterval(timer); show(k, true); }); });
+    opener.addEventListener('click', function () { manual = true; clearInterval(timer); show(cur, true); lb.classList.add('open'); $('.x', lb).focus(); });
+    function close() { lb.classList.remove('open'); opener.focus(); }
+    $('.x', lb).addEventListener('click', close);
+    $('.pv', lb).addEventListener('click', function () { show(cur - 1, true); });
+    $('.nx', lb).addEventListener('click', function () { show(cur + 1, true); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') show(cur + 1, true);
+      else if (e.key === 'ArrowLeft') show(cur - 1, true);
+    });
+    loop();
+  }
+  $$('.shots').forEach(function (box) { var d = GALS[box.getAttribute('data-g')]; if (d) gallery(box, d); });
+
+  /* initial play for the first project panel */
+  var first = document.getElementById('p-supply');
+  if (first) play(first);
+
+  /* progress bar, scroll spy, sliding indicator */
+  var prog = $('#prog'), links = $$('[data-s]'), ind = $('#ind'), menuLinks = $$('#menu a');
+  function moveInd(id) {
+    var a = menuLinks.filter(function (l) { return l.getAttribute('data-s') === id; })[0];
+    if (a && ind) ind.style.transform = 'translateY(' + a.offsetTop + 'px)';
+  }
+  function spy() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(window.scrollY / max, 1) : 0) + ')';
+    var cur = 'top', secs = $$('[data-sec]');
+    secs.forEach(function (s) { if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) cur = s.getAttribute('data-sec'); });
+    if (max > 0 && window.scrollY >= max - 4) cur = 'contact';
+    links.forEach(function (l) { l.classList.toggle('on', l.getAttribute('data-s') === cur); });
+    moveInd(cur);
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  window.addEventListener('resize', spy);
+  spy();
+
+  /* drifting data-point background */
+  var cv = $('#bg'), cx = cv && cv.getContext ? cv.getContext('2d') : null;
+  if (cx) {
+    var W, H, pts = [], mx = -999, my = -999, dpr = Math.min(window.devicePixelRatio || 1, 2), running = true;
+    var size = function () {
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.round(Math.min(70, (W * H) / 18000)); pts = [];
+      for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28 });
+    };
+    var draw = function () {
+      cx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        if (!reduce) { p.x += p.vx; p.y += p.vy; if (p.x < 0) p.x = W; if (p.x > W) p.x = 0; if (p.y < 0) p.y = H; if (p.y > H) p.y = 0; }
+        cx.fillStyle = 'rgba(124,192,255,0.5)';
+        cx.beginPath(); cx.arc(p.x, p.y, 1.4, 0, 6.283); cx.fill();
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 130) { cx.strokeStyle = 'rgba(124,192,255,' + (0.16 * (1 - d / 130)).toFixed(3) + ')'; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(q.x, q.y); cx.stroke(); }
+        }
+        var mdx = p.x - mx, mdy = p.y - my, md = Math.sqrt(mdx * mdx + mdy * mdy);
+        if (md < 170) { cx.strokeStyle = 'rgba(240,180,106,' + (0.35 * (1 - md / 170)).toFixed(3) + ')'; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(mx, my); cx.stroke(); }
+      }
+      if (!reduce && running) requestAnimationFrame(draw);
+    };
+    size(); draw();
+    window.addEventListener('resize', function () { size(); if (reduce) draw(); });
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+    document.addEventListener('visibilitychange', function () { running = !document.hidden; if (running && !reduce) requestAnimationFrame(draw); });
+  }
+})();
+</script>
+</body>
+</html>
